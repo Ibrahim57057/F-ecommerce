@@ -1,0 +1,15 @@
+{
+  "name": "furniro",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Furniro — furniture e-commerce (frontend + backend monorepo-style layout)",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "preview": "npm --prefix frontend run preview",
+    "lint": "npm --prefix frontend run lint",
+    "server": "npm --prefix backend run dev",
+    "start": "npm --prefix backend start",
+    "seed": "npm --prefix backend run seed"
+  }
+}
