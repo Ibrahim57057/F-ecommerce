@@ -140,8 +140,8 @@ export const endpoints = {
     api(`/orders/verify?tx_ref=${encodeURIComponent(txRef)}`),
   myOrders: () => api('/orders/my'),
   adminOrders: () => api('/orders/admin/all'),
-  updateOrderStatus: (id, status) =>
-    api(`/orders/admin/${id}/status`, { method: 'PATCH', body: { status } }),
+  updateOrderStatus: (id, updates) =>
+    api(`/orders/admin/${id}/status`, { method: 'PATCH', body: updates }),
   adminUsers: () => api('/users'),
   deleteUser: (id) => api(`/users/${id}`, { method: 'DELETE' }),
   order: (id) => api(`/orders/${id}`),

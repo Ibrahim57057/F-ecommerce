@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -123,6 +124,11 @@ export const signup = catchAsync(async (req, res, next) => {
     return next(new AppError('Passwords do not match', 400));
   }
 
+  const existing = await User.findOne({ email }).select('_id');
+  if (existing) {
+    return next(new AppError('An account with this email already exists', 409));
+  }
+
   const user = await User.create({ name, email, password, phone });
 
   // verification + welcome emails — fire and forget
@@ -139,6 +145,12 @@ export const signup = catchAsync(async (req, res, next) => {
   await sendAuthSession(user, 201, res);
 });
 
+// precomputed hash so unknown-email logins still pay the bcrypt cost —
+// without it, response timing reveals which emails are registered
+let dummyHash;
+const getDummyHash = () =>
+  (dummyHash ??= bcrypt.hashSync(crypto.randomBytes(16).toString('hex'), 12));
+
 export const login = catchAsync(async (req, res, next) => {
   const { email, password, code } = req.body;
 
@@ -154,7 +166,10 @@ export const login = catchAsync(async (req, res, next) => {
   const invalid = () =>
     next(new AppError('Incorrect email or password', 401));
 
-  if (!user) return invalid();
+  if (!user) {
+    await bcrypt.compare(password, getDummyHash()); // burn equivalent time
+    return invalid();
+  }
 
   // brute-force lockout
   if (user.isLocked()) {
@@ -197,7 +212,12 @@ export const verifyTwoFactor = catchAsync(async (req, res, next) => {
     return next(new AppError('Two-factor token and code are required', 400));
   }
 
-  const decoded = jwt.verify(twoFactorToken, process.env.JWT_SECRET);
+  let decoded;
+  try {
+    decoded = jwt.verify(twoFactorToken, process.env.JWT_SECRET);
+  } catch {
+    return next(new AppError('Invalid or expired two-factor token', 401));
+  }
   if (decoded.purpose !== '2fa') {
     return next(new AppError('Invalid two-factor token', 401));
   }

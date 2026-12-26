@@ -52,11 +52,32 @@ app.use(cookieParser());
 
 /* ---------------- CSRF (double-submit cookie) ---------------- */
 
+const isProd = process.env.NODE_ENV === 'production';
+
+// refuse to boot with missing/weak secrets in production — a fallback
+// secret would make CSRF tokens forgeable and JWTs unverifiable-safe
+const requiredSecrets = ['JWT_SECRET', 'CSRF_SECRET'];
+if (isProd) {
+  const missing = requiredSecrets.filter((k) => !process.env[k]);
+  if (!process.env.FRONTEND_URL) missing.push('FRONTEND_URL');
+  if (missing.length) {
+    console.error(`FATAL: missing required env vars in production: ${missing.join(', ')}`);
+    process.exit(1);
+  }
+}
+
 const {
   generateCsrfToken,
   doubleCsrfProtection,
 } = doubleCsrf({
-  getSecret: () => process.env.CSRF_SECRET || 'dev-only-csrf-secret',
+  getSecret: () => {
+    const secret = process.env.CSRF_SECRET;
+    if (!secret) {
+      if (isProd) throw new Error('CSRF_SECRET is required in production');
+      return 'dev-only-csrf-secret';
+    }
+    return secret;
+  },
   // no server-side sessions — the client IP identifies the CSRF session
   getSessionIdentifier: (req) => req.ip,
   cookieName: 'XSRF-TOKEN',

@@ -13,7 +13,12 @@ export const getProducts = catchAsync(async (req, res, next) => {
   const filter = {};
 
   // admin product manager passes ?all=true to include soft-deleted items
-  if (req.query.all === 'true') filter.active = { $exists: true };
+  // (route guard already rejects non-admins — this is defense in depth)
+  if (req.query.all === 'true' && req.user?.role === 'admin') {
+    filter.active = { $exists: true };
+  } else {
+    filter.active = { $ne: false };
+  }
 
   if (req.query.category) filter.category = req.query.category;
   if (req.query.badge) filter.badge = req.query.badge;

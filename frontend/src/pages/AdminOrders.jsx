@@ -39,11 +39,24 @@ export default function AdminOrders() {
 
   const changeStatus = async (order, status) => {
     try {
-      await endpoints.updateOrderStatus(order._id, status);
+      await endpoints.updateOrderStatus(order._id, { status });
       setOrders((os) => os.map((o) => (o._id === order._id ? { ...o, status } : o)));
       toast(`Order #${order._id.slice(-6).toUpperCase()} → ${status}`);
     } catch (err) {
       toast(err.message || 'Could not update status');
+    }
+  };
+
+  const togglePaid = async (order) => {
+    const paymentStatus = order.paymentStatus === 'paid' ? 'unpaid' : 'paid';
+    try {
+      await endpoints.updateOrderStatus(order._id, { paymentStatus });
+      setOrders((os) =>
+        os.map((o) => (o._id === order._id ? { ...o, paymentStatus } : o)),
+      );
+      toast(`Order #${order._id.slice(-6).toUpperCase()} marked ${paymentStatus}`);
+    } catch (err) {
+      toast(err.message || 'Could not update payment status');
     }
   };
 
@@ -102,16 +115,23 @@ export default function AdminOrders() {
                       </span>
                     </div>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                      {o.paymentMethod === 'Flutterwave' && (
-                        <span
-                          className="badge"
-                          style={{
-                            background: o.paymentStatus === 'paid' ? 'var(--green)' : '#b88e2f',
-                            color: '#fff',
-                          }}
+                      <span
+                        className="badge"
+                        style={{
+                          background: o.paymentStatus === 'paid' ? 'var(--green)' : '#b88e2f',
+                          color: '#fff',
+                        }}
+                      >
+                        {o.paymentStatus === 'paid' ? 'Paid' : 'Unpaid'}
+                      </span>
+                      {o.paymentMethod !== 'Flutterwave' && (
+                        <button
+                          type="button"
+                          className="btn btn--ghost btn--sm"
+                          onClick={() => togglePaid(o)}
                         >
-                          {o.paymentStatus === 'paid' ? 'Paid' : 'Unpaid'}
-                        </span>
+                          {o.paymentStatus === 'paid' ? 'Mark unpaid' : 'Mark paid'}
+                        </button>
                       )}
                       <span
                         className="badge"

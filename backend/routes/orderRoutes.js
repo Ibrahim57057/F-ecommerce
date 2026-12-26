@@ -37,7 +37,16 @@ router.post('/', orderGuards, order.createOrder);
 router.get('/my', order.getMyOrders);
 router.get('/verify', order.verifyPayment); // before /:id — 'verify' would match it
 router.get('/admin/all', restrictTo('admin'), order.getAllOrders);
-router.patch('/admin/:id/status', restrictTo('admin'), order.updateOrderStatus);
+router.patch(
+  '/admin/:id/status',
+  restrictTo('admin'),
+  [
+    body('status').optional().isIn(['pending', 'processing', 'shipped', 'delivered', 'cancelled']),
+    body('paymentStatus').optional().isIn(['unpaid', 'paid']),
+    validate,
+  ],
+  order.updateOrderStatus,
+);
 router.get('/:id', order.getOrder);
 
 export default router;

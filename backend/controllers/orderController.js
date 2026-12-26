@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import mongoose from 'mongoose';
 import Order from '../models/orderModel.js';
 import Product from '../models/productModel.js';
 import catchAsync from '../utils/catchAsync.js';
@@ -187,6 +188,9 @@ export const getMyOrders = catchAsync(async (req, res, next) => {
 });
 
 export const getOrder = catchAsync(async (req, res, next) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return next(new AppError('No order found with that id', 404));
+  }
   const order = await Order.findById(req.params.id).populate(
     'items.product',
     'name images price',
@@ -214,9 +218,19 @@ export const getAllOrders = catchAsync(async (req, res, next) => {
 });
 
 export const updateOrderStatus = catchAsync(async (req, res, next) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return next(new AppError('No order found with that id', 404));
+  }
+  const updates = {};
+  if (req.body.status !== undefined) updates.status = req.body.status;
+  if (req.body.paymentStatus !== undefined) updates.paymentStatus = req.body.paymentStatus;
+  if (Object.keys(updates).length === 0) {
+    return next(new AppError('Nothing to update — provide status or paymentStatus', 400));
+  }
+
   const order = await Order.findByIdAndUpdate(
     req.params.id,
-    { status: req.body.status },
+    updates,
     { new: true, runValidators: true },
   );
 

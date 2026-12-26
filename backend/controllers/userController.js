@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import User from '../models/userModel.js';
 import Order from '../models/orderModel.js';
 import Review from '../models/reviewModel.js';
@@ -33,6 +34,9 @@ export const deleteUser = catchAsync(async (req, res, next) => {
     return next(new AppError('You cannot delete your own account', 400));
   }
 
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return next(new AppError('No user found with that id', 404));
+  }
   const target = await User.findById(req.params.id);
   if (!target) return next(new AppError('No user found with that id', 404));
 

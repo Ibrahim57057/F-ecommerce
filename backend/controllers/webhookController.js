@@ -18,6 +18,10 @@ export const flutterwaveWebhook = catchAsync(async (req, res, next) => {
     return next(new AppError('Invalid webhook signature', 401));
   }
   if (!expectedHash) {
+    if (process.env.NODE_ENV === 'production') {
+      // unsigned webhooks in prod = anyone can forge charge callbacks
+      return next(new AppError('Webhook signature not configured', 503));
+    }
     console.warn('⚠ FLUTTERWAVE_SECRET_HASH not set — webhook signature not verified');
   }
 

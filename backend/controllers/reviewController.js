@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Review from '../models/reviewModel.js';
 import Product from '../models/productModel.js';
 import catchAsync from '../utils/catchAsync.js';
@@ -34,6 +35,9 @@ export const createReview = catchAsync(async (req, res, next) => {
 });
 
 export const deleteReview = catchAsync(async (req, res, next) => {
+  if (!mongoose.isValidObjectId(req.params.reviewId)) {
+    return next(new AppError('Review not found', 404));
+  }
   const review = await Review.findOneAndDelete({
     _id: req.params.reviewId,
     user: req.user._id,
