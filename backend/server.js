@@ -4,7 +4,6 @@ import cors from 'cors';
 import compression from 'compression';
 import morgan from 'morgan';
 import mongoSanitize from 'express-mongo-sanitize';
-import xss from 'xss-clean';
 import hpp from 'hpp';
 import cookieParser from 'cookie-parser';
 import { doubleCsrf } from 'csrf-csrf';
@@ -107,7 +106,8 @@ app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 /* ---------------- data sanitization ---------------- */
 
 app.use(mongoSanitize()); // strips $ and . from inputs → NoSQL injection
-app.use(xss()); // escapes HTML in inputs → XSS
+// XSS: no input-escaping middleware — React escapes all rendered output,
+// and escaping on write corrupts legitimate text ("&" → "&amp;")
 app.use(hpp()); // prevents HTTP parameter pollution
 
 /* ---------------- static files ---------------- */

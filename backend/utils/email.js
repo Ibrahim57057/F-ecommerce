@@ -1,5 +1,15 @@
 import nodemailer from 'nodemailer';
 
+/** Escape user-controlled values before interpolating into HTML emails. */
+const esc = (s) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[c]);
+
 /**
  * Transactional email sender.
  * If SMTP env vars are configured it sends real email; otherwise (local
@@ -90,7 +100,7 @@ const deliver = async (options) => {
 };
 
 export const sendWelcomeEmail = async (email, name) => {
-  const firstName = (name || 'there').split(' ')[0];
+  const firstName = esc((name || 'there').split(' ')[0]);
   return deliver(
     mailOptions(
       email,
@@ -168,14 +178,14 @@ export const sendPasswordResetEmail = async (email, resetUrl) => {
 };
 
 export const sendOrderConfirmationEmail = async (email, name, order) => {
-  const firstName = (name || 'there').split(' ')[0];
+  const firstName = esc((name || 'there').split(' ')[0]);
   const orderNo = order._id.toString().slice(-6).toUpperCase();
-  const money = (n) => `${order.currency || 'USD'} ${Number(n).toFixed(2)}`;
+  const money = (n) => `${esc(order.currency || 'USD')} ${Number(n).toFixed(2)}`;
 
   const rows = (order.items || [])
     .map(
       (i) => `<tr>
-        <td style="padding:6px 0">${i.name}</td>
+        <td style="padding:6px 0">${esc(i.name)}</td>
         <td style="padding:6px 12px;text-align:center">×${i.qty}</td>
         <td style="padding:6px 0;text-align:right">${money(i.price * i.qty)}</td>
       </tr>`,
@@ -198,8 +208,8 @@ export const sendOrderConfirmationEmail = async (email, name, order) => {
           </tr>
         </table>
         <p style="font-size:13px;color:#666">
-          Payment: <strong>${order.paymentMethod}</strong>${order.paymentStatus === 'paid' ? ' (paid)' : ''}<br>
-          Shipping to: ${order.shipping?.fullName}, ${order.shipping?.address}, ${order.shipping?.city}, ${order.shipping?.country}
+          Payment: <strong>${esc(order.paymentMethod)}</strong>${order.paymentStatus === 'paid' ? ' (paid)' : ''}<br>
+          Shipping to: ${esc(order.shipping?.fullName)}, ${esc(order.shipping?.address)}, ${esc(order.shipping?.city)}, ${esc(order.shipping?.country)}
         </p>
         <p style="margin:24px 0">
           <a href="${process.env.FRONTEND_URL || 'http://localhost:5173'}/account"
