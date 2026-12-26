@@ -146,6 +146,12 @@ export const endpoints = {
   deleteUser: (id) => api(`/users/${id}`, { method: 'DELETE' }),
   order: (id) => api(`/orders/${id}`),
 
+  // persisted cart & wishlist (per logged-in user)
+  getCart: () => api('/me/cart'),
+  putCart: (items) => api('/me/cart', { method: 'PUT', body: { items } }),
+  getWishlist: () => api('/me/wishlist'),
+  putWishlist: (ids) => api('/me/wishlist', { method: 'PUT', body: { ids } }),
+
   // contact
   contact: (data) => api('/contact', { method: 'POST', body: data }),
   newsletter: (email) => api('/newsletter', { method: 'POST', body: { email } }),

@@ -40,6 +40,20 @@ const userSchema = new mongoose.Schema(
     },
     photo: String,
 
+    /* ---------- persisted shopping data ---------- */
+    // cart items reference products by their slug id (not ObjectId) so they
+    // survive product reseeds; frontend resolves them against the catalog
+    cart: [
+      {
+        product: { type: String, required: true },
+        qty: { type: Number, required: true, min: 1, max: 99 },
+        color: { type: String, default: '' },
+        size: { type: String, default: '' },
+        _id: false,
+      },
+    ],
+    wishlist: [{ type: String }],
+
     /* ---------- account security ---------- */
     emailVerified: { type: Boolean, default: false },
     emailConfirmToken: { type: String, select: false },

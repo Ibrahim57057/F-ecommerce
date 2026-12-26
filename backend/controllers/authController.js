@@ -98,6 +98,8 @@ const sendAuthSession = async (user, statusCode, res) => {
   delete safeUser.passwordChangedAt;
   delete safeUser.lockUntil;
   delete safeUser.failedLoginAttempts;
+  delete safeUser.cart;
+  delete safeUser.wishlist;
 
   // accessToken is also returned for non-browser clients (Postman, mobile).
   // Browsers ignore it — the httpOnly cookie is the session there.
